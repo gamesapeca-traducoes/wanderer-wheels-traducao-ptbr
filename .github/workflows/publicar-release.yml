@@ -1,0 +1,27 @@
+name: Publicar asset da release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o ZIP e conferir o hash
+        run: |
+          cat transporte/parte-* > WandererWheels_Traducao_PTBR_v1.0.0.zip
+          echo "99b4763917c769688b236b91991bada7857b8ff7d81dd40e8540088a8561b3cf  WandererWheels_Traducao_PTBR_v1.0.0.zip" | sha256sum -c -
+      - name: Anexar o ZIP a release v1.0.0 (rascunho)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -w "\nHTTP %{http_code}\n" -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/zip" \
+            --data-binary @WandererWheels_Traducao_PTBR_v1.0.0.zip \
+            "https://uploads.github.com/repos/gamesapeca-traducoes/wanderer-wheels-traducao-ptbr/releases/481138186/assets?name=WandererWheels_Traducao_PTBR_v1.0.0.zip"
